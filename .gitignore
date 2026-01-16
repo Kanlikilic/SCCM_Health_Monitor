@@ -1,0 +1,23 @@
+# Logs
+logs/*.log
+*.log
+
+# Generated data files
+web/data/*.json
+
+# Keep empty folders
+!.gitkeep
+!web/data/.gitkeep
+!logs/.gitkeep
+
+# Windows
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Backup
+*.bak
+*.backup
+```
+
+---

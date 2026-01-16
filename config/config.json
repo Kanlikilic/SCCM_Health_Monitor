@@ -1,0 +1,59 @@
+﻿{
+    "siteCode":  "MEK",
+    "siteServer":  "SCCMS",
+    "refreshInterval":  300,
+    "thresholds":  {
+                       "clientHealthMinimum":  95,
+                       "diskSpaceMinimumGB":  20,
+                       "backupMaxAgeHours":  24,
+                       "inboxFileLimit":  1000,
+                       "dpContentSyncMinimum":  95,
+                       "componentErrorLimit":  0,
+                       "componentWarningLimit":  2
+                   },
+    "paths":  {
+                  "outputJson":  "C:\\SCCMHealthMonitor\\web\\data\\dashboard-data.json",
+                  "logDirectory":  "C:\\SCCMHealthMonitor\\logs",
+                  "sccmInstallPath":  "AUTO"
+              },
+    "checks":  {
+                   "siteServer":  true,
+                   "database":  true,
+                   "distributionPoints":  true,
+                   "clients":  true,
+                   "softwareUpdates":  true,
+                   "deployments":  true,
+                   "inboxes":  true,
+                   "recentErrors":  true
+               },
+    "logging":  {
+                    "enabled":  true,
+                    "logLevel":  "INFO",
+                    "retentionDays":  30
+                },
+    "email":  {
+                  "enabled":  true,
+                  "smtpServer":  "MAILSERVER",
+                  "smtpPort":  587,
+                  "useSsl":  true,
+                  "username":  "USERNAME",
+                  "password":  "PASSWORD",
+                  "from":  "mail@mail.com",
+                  "to":  [
+                             "yourmail@mail.com"
+                         ],
+                  "cc":  [
+
+                         ],
+                  "dailySummary":  {
+                                       "enabled":  true,
+                                       "time":  "08:00",
+                                       "sendOnlyIfIssues":  false
+                                   },
+                  "alerts":  {
+                                 "sendCritical":  true,
+                                 "sendWarnings":  true,
+                                 "minimumSeverity":  "warning"
+                             }
+              }
+}

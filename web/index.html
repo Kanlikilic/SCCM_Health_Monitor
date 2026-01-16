@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCCM Operations Dashboard</title>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="top-bar-left">
+            <div class="logo">▪ SCCM OPS</div>
+            <div class="site-badge">
+                <span class="badge-label">SITE:</span>
+                <span id="siteCode" class="badge-value">PS1</span>
+            </div>
+            <div class="version-badge">
+                <span class="badge-label">VER:</span>
+                <span id="siteVersion" class="badge-value">5.2509</span>
+            </div>
+        </div>
+        <div class="top-bar-center">
+            <div class="status-indicator">
+                <span class="pulse-dot" id="statusDot"></span>
+                <span id="systemStatus">OPERATIONAL</span>
+            </div>
+        </div>
+        <div class="top-bar-right">
+            <div class="time-display" id="currentTime">00:00:00</div>
+            <div class="refresh-control">
+                <span class="refresh-label">REFRESH IN</span>
+                <span id="countdown" class="countdown">60</span>
+                <button class="refresh-btn" id="btnRefresh" onclick="refreshData()">⟳</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="dashboard-grid">
+        
+        <!-- Left Column - Critical Status -->
+        <div class="grid-section critical-section">
+            <div class="section-title">CRITICAL ALERTS</div>
+            <div id="criticalAlerts" class="critical-alerts">
+                <div class="alert-placeholder">Loading...</div>
+            </div>
+        </div>
+
+        <!-- Center Top - Overview Metrics -->
+        <div class="grid-section metrics-section">
+            <div class="metrics-grid">
+                <div class="metric-card" onclick="openServerModal()">
+                    <div class="metric-icon">▪</div>
+                    <div class="metric-info">
+                        <div class="metric-label">SITE SERVER</div>
+                        <div class="metric-value" id="siteStatus">
+                            <span class="status-dot status-green"></span>
+                            <span>HEALTHY</span>
+                        </div>
+                    </div>
+                    <div class="metric-details">
+                        <span id="componentsStatus">--/-- Components</span>
+                    </div>
+                </div>
+
+                <div class="metric-card" onclick="openDatabaseModal()">
+                    <div class="metric-icon">▪</div>
+                    <div class="metric-info">
+                        <div class="metric-label">DATABASE</div>
+                        <div class="metric-value" id="dbStatus">
+                            <span class="status-dot status-yellow"></span>
+                            <span>WARNING</span>
+                        </div>
+                    </div>
+                    <div class="metric-details">
+                        <span id="dbSize">-- GB</span> | <span id="lastBackup">-- hrs ago</span>
+                    </div>
+                </div>
+
+                <div class="metric-card" onclick="openDistributionModal()">
+                    <div class="metric-icon">▪</div>
+                    <div class="metric-info">
+                        <div class="metric-label">DISTRIBUTION</div>
+                        <div class="metric-value" id="dpStatus">
+                            <span class="status-dot status-green"></span>
+                            <span id="dpCount">5/5</span>
+                        </div>
+                    </div>
+                    <div class="metric-details">
+                        <span id="dpSync">Sync: 99%</span>
+                    </div>
+                </div>
+
+                <div class="metric-card" onclick="openClientsModal()">
+                    <div class="metric-icon">▪</div>
+                    <div class="metric-info">
+                        <div class="metric-label">CLIENTS</div>
+                        <div class="metric-value" id="clientStatus">
+                            <span class="status-dot status-green"></span>
+                            <span id="clientHealth">98.2%</span>
+                        </div>
+                    </div>
+                    <div class="metric-details">
+                        <span id="clientCount">2,405 / 2,450</span>
+                    </div>
+                </div>
+
+                <div class="metric-card" onclick="openUpdatesModal()">
+                    <div class="metric-icon">▪</div>
+                    <div class="metric-info">
+                        <div class="metric-label">SOFTWARE UPDATES</div>
+                        <div class="metric-value" id="supStatus">
+                            <span class="status-dot status-green"></span>
+                            <span>SYNCED</span>
+                        </div>
+                    </div>
+                    <div class="metric-details">
+                        <span id="supLastSync">2 hrs ago</span>
+                    </div>
+                </div>
+
+                <div class="metric-card" onclick="openDeploymentsModal()">
+                    <div class="metric-icon">▪</div>
+                    <div class="metric-info">
+                        <div class="metric-label">DEPLOYMENTS</div>
+                        <div class="metric-value" id="deploymentStatus">
+                            <span class="status-dot status-yellow"></span>
+                            <span id="deploymentCount">2 FAILED</span>
+                        </div>
+                    </div>
+                    <div class="metric-details">
+                        <span id="deploymentActive">12 Active</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column - Component Status -->
+<div class="grid-section components-section">
+    <div class="section-title">COMPONENT STATUS</div>
+    <div id="componentsTable" class="components-table">
+        <div class="component-row">
+            <span class="component-name">Loading...</span>
+        </div>
+    </div>
+    <div class="view-all-btn" onclick="showAllComponents()">
+        Show More Components
+    </div>
+</div>
+
+        <!-- Bottom Left - Distribution Points -->
+        <div class="grid-section dp-section">
+            <div class="section-title">DISTRIBUTION POINTS</div>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>NAME</th>
+                            <th>STATUS</th>
+                            <th>CONTENT</th>
+                            <th>SPACE</th>
+                            <th>SYNC</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dpTableBody">
+                        <tr><td colspan="5" class="loading">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Bottom Center - Client Statistics -->
+        <div class="grid-section stats-section">
+            <div class="section-title">CLIENT STATISTICS</div>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-value" id="totalClients">2,450</div>
+                    <div class="stat-label">TOTAL</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value success" id="activeClients">2,405</div>
+                    <div class="stat-label">ACTIVE</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value warning" id="inactiveClients">45</div>
+                    <div class="stat-label">INACTIVE</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="hwInventory">95%</div>
+                    <div class="stat-label">HW INV</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="swInventory">92%</div>
+                    <div class="stat-label">SW INV</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value error" id="failedPush">5</div>
+                    <div class="stat-label">FAILED PUSH</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Right - Recent Activity -->
+        <div class="grid-section activity-section">
+            <div class="section-title">RECENT ERRORS (24H)</div>
+            <div id="recentErrors" class="activity-log">
+                <div class="log-entry">
+                    <span class="log-time">Loading...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Extra Row - Inboxes & Deployments Details -->
+        <div class="grid-section mini-section mini-inboxes">
+            <div class="section-title">INBOXES</div>
+            <div class="mini-stats">
+                <div class="mini-stat">
+                    <span class="mini-label">FILES:</span>
+                    <span id="inboxFiles" class="mini-value">245</span>
+                </div>
+                <div class="mini-stat">
+                    <span class="mini-label">OLDEST:</span>
+                    <span id="inboxOldest" class="mini-value">2h</span>
+                </div>
+                <div class="mini-stat">
+                    <span class="mini-label">BACKLOG:</span>
+                    <span id="inboxBacklog" class="mini-value">NO</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-section mini-section mini-apps">
+            <div class="section-title">APP DEPLOYMENTS</div>
+            <div class="mini-stats">
+                <div class="mini-stat">
+                    <span class="mini-label">ACTIVE:</span>
+                    <span id="appsActive" class="mini-value success">12</span>
+                </div>
+                <div class="mini-stat">
+                    <span class="mini-label">FAILED:</span>
+                    <span id="appsFailed" class="mini-value error">2</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-section mini-section mini-packages">
+            <div class="section-title">PACKAGES</div>
+            <div class="mini-stats">
+                <div class="mini-stat">
+                    <span class="mini-label">ACTIVE:</span>
+                    <span id="pkgsActive" class="mini-value success">8</span>
+                </div>
+                <div class="mini-stat">
+                    <span class="mini-label">FAILED:</span>
+                    <span id="pkgsFailed" class="mini-value">0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-section mini-section mini-taskseq">
+            <div class="section-title">TASK SEQUENCES</div>
+            <div class="mini-stats">
+                <div class="mini-stat">
+                    <span class="mini-label">RUNNING:</span>
+                    <span id="tsRunning" class="mini-value">1</span>
+                </div>
+                <div class="mini-stat">
+                    <span class="mini-label">FAILED:</span>
+                    <span id="tsFailed" class="mini-value">0</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modal Container -->
+    <div id="modalOverlay" class="modal-overlay" onclick="closeModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2 id="modalTitle">Details</h2>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                Loading...
+            </div>
+        </div>
+    </div>
+
+<!-- Component Modal -->
+    <div id="componentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>All Site Components</h2>
+                <span class="modal-close" onclick="closeComponentModal()">&times;</span>
+            </div>
+            <div class="modal-body" id="modalComponentList">
+                Loading...
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <span>SCCM OPERATIONS DASHBOARD v1.0</span>
+        <span class="separator">|</span>
+        <span>LAST UPDATE: <span id="lastUpdate">--:--:--</span></span>
+        <span class="separator">|</span>
+        <span id="connectionIndicator">⚡ CONNECTED</span>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>
